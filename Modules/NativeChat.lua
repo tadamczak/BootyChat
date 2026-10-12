@@ -411,7 +411,22 @@ local function Appearance(record, options)
         local color = options.backgroundColor
         Must(record.surface.SetBackdropColor, record.surface, color[1], color[2], color[3], options.backgroundTexture=="color" and (not options.goldBorder or options.borderTexture=="project") and math.max(0, options.backgroundAlpha) or 0)
         local r, g, b = record.surface:GetBackdropBorderColor()
-        Must(record.surface.SetBackdropBorderColor, record.surface, r, g, b, options.goldBorder and options.borderTexture=="project" and options.borderAlpha or 0)
+        Must(record.surface.SetBackdropBorderColor, record.surface, r, g, b, 0)
+        if options.goldBorder and options.borderTexture=="project" then
+            if not record.projectBorder then
+                record.projectBorder=UI.CreateContainer(nil,record.surface)
+            end
+            if not record.projectBorderReady then
+                Must(record.projectBorder.EnableMouse,record.projectBorder,false)
+                Must(record.projectBorder.SetFrameStrata,record.projectBorder,record.surface:GetFrameStrata())
+                Must(record.projectBorder.SetFrameLevel,record.projectBorder,record.surface:GetFrameLevel())
+                record.projectBorderReady=true
+            end
+            UI.Window.ApplyProjectSurface(record.projectBorder,options.borderScalePct/100,record.surface)
+            Must(record.projectBorder.SetBackdropColor,record.projectBorder,0,0,0,0)
+            Must(record.projectBorder.SetBackdropBorderColor,record.projectBorder,r,g,b,options.borderAlpha)
+            Must(record.projectBorder.Show,record.projectBorder)
+        elseif record.projectBorder then Must(record.projectBorder.Hide,record.projectBorder) end
         UI.ExtractedSurface.Apply(record.surface,options.backgroundTexture,options.borderTexture,options.goldBorder,options.borderScalePct,options.backgroundAlpha,options.borderAlpha,record.frame,options.backgroundMarginLeft+options.backgroundMarginRight,options.backgroundMarginTop+options.backgroundMarginBottom,color)
         Must(record.surface.Show, record.surface)
     elseif record.surface then Must(record.surface.Hide, record.surface) end
@@ -1306,6 +1321,10 @@ local function Release(record)
     if record.surface then
         local ok, reason = HideSurface(record.surface)
         if not ok then failure = failure or reason end
+    end
+    if record.projectBorder then
+        local ok,reason=HideSurface(record.projectBorder)
+        if not ok then failure=failure or reason end
     end
     if record.inputOutline then
         local ok, reason = HideSurface(record.inputOutline)

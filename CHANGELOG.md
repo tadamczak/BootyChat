@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.16 — 2026-10-12
+
+- Keep chat backgrounds and border axes stationary when scaling Azure crystal, Fine gold or Project gold; reuse and clean up a separate project-border layer.
+
 ## 0.1.0-dev.15 — 2026-10-12
 
 - Align extracted backgrounds and borders with live chat dimensions and independent margins; larger borders expand outward without covering messages, including solid backgrounds.
