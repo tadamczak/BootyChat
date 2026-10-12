@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.15 — 2026-10-12
+
+- Align extracted backgrounds and borders with live chat dimensions and independent margins; larger borders expand outward without covering messages, including solid backgrounds.
+
 ## 0.1.0-dev.14 — 2026-10-12
 
 - Select azure, fine-gold or parchment backgrounds and extracted chat borders with independent border scale and opacity; preserve window overrides and native resizing.
