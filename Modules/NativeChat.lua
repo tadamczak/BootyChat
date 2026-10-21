@@ -33,7 +33,11 @@ local function Global(name) return type(getglobal) == "function" and getglobal(n
 local function Enabled(value) return value ~= nil and value ~= false and value ~= 0 end
 local function CompetingOwner()
     for _, name in ipairs(competingOwners) do
-        if Enabled(Global(name)) or type(IsAddOnLoaded) == "function" and Enabled(IsAddOnLoaded(name)) then
+        local owner=Global(name)
+        -- pfQuest exposes a compatibility API in non-pfUI environments. It
+        -- does not own chat; a genuinely loaded pfUI still takes precedence.
+        local emulated=name=="pfUI" and type(owner)=="table" and type(owner.api)=="table" and owner.api.emulated==true
+        if (not emulated and Enabled(owner)) or type(IsAddOnLoaded) == "function" and Enabled(IsAddOnLoaded(name)) then
             return "Disable " .. name .. " chat ownership before enabling BootyChat."
         end
     end

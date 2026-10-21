@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.17 — 2026-10-21
+
+- Allow pfQuest's emulated pfUI API without falsely blocking chat startup; retain conflict protection for a genuinely loaded pfUI.
+
 ## 0.1.0-dev.16 — 2026-10-12
 
 - Keep chat backgrounds and border axes stationary when scaling Azure crystal, Fine gold or Project gold; reuse and clean up a separate project-border layer.

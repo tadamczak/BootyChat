@@ -2,6 +2,8 @@
 
 # BootyChat
 
+BootyChat works alongside pfQuest, including its pfUI compatibility API. A genuinely loaded competing chat owner still needs to be disabled before BootyChat can customize native chat.
+
 BootyChat customizes the native World of Warcraft 1.12 chat. Keep your own tabs,
 channels and filters while adjusting fonts, backgrounds, project gold borders,
 scrolling and the shared input box.
