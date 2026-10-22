@@ -1,5 +1,21 @@
 local Chat = BootyChat
 local Runtime = Chat.Core.Runtime
+function Chat.GetProfilingTargets()
+    local D, state = BootyLib.Diagnostics, Runtime.GetState()
+    local descriptor = D.CreateProfilingDescriptor(Chat.version,
+        "Chat message evaluation/commit, history append/query/snapshot and native appearance refresh. Existing history/processor instances only; native renderer and other chat addons are excluded.")
+    D.AddProfilingFunction(descriptor, Chat.Modules.NativeChat, "Apply", "Native appearance refresh")
+    D.AddProfilingFunction(descriptor, state.processing, "Evaluate", "Evaluate message", true)
+    D.AddProfilingFunction(descriptor, state.processing, "Commit", "Commit message", true)
+    D.AddProfilingFunction(descriptor, state.history, "Append", "Append history", true)
+    D.AddProfilingFunction(descriptor, state.history, "Query", "Query history", true)
+    D.AddProfilingFunction(descriptor, state.history, "Snapshot", "Snapshot history", true)
+    return descriptor
+end
+function Chat.GetDatabaseStatistics()
+    return {collections = {{id = "historyMessages", label = "Stored history messages", path = {"historyData", "records"}, unit = "Messages", valueType = "table", emptyWhenMissing = true}}}
+end
+
 Chat.Product = {
     id = "chat", name = "BootyChat", title = "BootyChat", settingsLabel = "Chat",
     version = Chat.version, apiVersion = Chat.API_VERSION, namespace = Chat,
@@ -7,7 +23,7 @@ Chat.Product = {
     requiredAddons = {"BootyLib"},
     Initialize = Runtime.Initialize, OnHostReady = Runtime.OnHostReady,
     OnActivationFailed = Runtime.OnActivationFailed,
-    GetDatabase = Chat.Database.Ensure, GetSettings = Chat.GetSettings,
+    GetDatabase = Chat.Database.Ensure, GetSettings = Chat.GetSettings, GetProfilingTargets = Chat.GetProfilingTargets, GetDatabaseStatistics = Chat.GetDatabaseStatistics,
     Stop = Runtime.Stop, Start = Runtime.Start, IsBusy = Runtime.IsBusy,
     BeginSettingsBatch = Runtime.BeginSettingsBatch, EndSettingsBatch = Runtime.EndSettingsBatch,
     OnSettingsProfileApplied = Runtime.OnSettingsProfileApplied,

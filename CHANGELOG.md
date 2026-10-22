@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.18 — 2026-10-22
+
+- Expose explicit on-demand timing targets for Booty Diagnostics without idle scanning or memory measurements.
+
 ## 0.1.0-dev.17 — 2026-10-21
 
 - Allow pfQuest's emulated pfUI API without falsely blocking chat startup; retain conflict protection for a genuinely loaded pfUI.
