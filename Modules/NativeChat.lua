@@ -5,7 +5,7 @@ local function error(message) Assert(false, message) end
 local Native = {}
 Chat.Modules.NativeChat = Native
 local Configuration = Chat.Services.Configuration
-local UI = (Chat.UI or BootyLib.UI).Components
+local UI = (Chat.UI or BootyLib.UI).ComponentsAPI
 local records, editRecord = {}, nil
 local state = {active = false, restorationBlocked = false, windows = 0, foreignChanges = 0, deferredWheels = 0}
 local store, failureObserver, tabResizeLease, tabMovementLease, mouseOverLease

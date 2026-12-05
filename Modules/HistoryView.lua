@@ -1,5 +1,5 @@
 local Chat = BootyChat
-local UI = Chat.UI.Components
+local UI = Chat.UI.ComponentsAPI
 local HistoryView = {}
 Chat.Modules.HistoryView = HistoryView
 local ROW_STEP, PAGE_SIZE, COPY_LIMIT = 22, 12, 65535

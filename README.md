@@ -41,7 +41,7 @@ This development build awaits verification in the game client.
 ## Installation
 
 Place `BootyLib` and `BootyChat` directly inside `Interface/AddOns`. The folders
-must have those exact names. Use the BootyLib supplied with this build.
+must have those exact names. Use BootyLib 0.2.0-dev.2 or later.
 Enable both in the character-selection addon list.
 Booty Suite is optional. Restart the client after the first installation so the
 new addon appears in the character-selection list.

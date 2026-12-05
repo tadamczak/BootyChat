@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.19 — 2026-12-05
+
+- Update shared UI integration. Requires BootyLib 0.2.0-dev.2 or later.
+
 ## 0.1.0-dev.18 — 2026-10-22
 
 - Expose explicit on-demand timing targets for Booty Diagnostics without idle scanning or memory measurements.
