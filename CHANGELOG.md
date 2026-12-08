@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.21 — 2026-12-09
+
+- Separate history orchestration from presentation, native window policy from client ports, Core settings bindings from screen metadata, and compose their dependencies in the product entry; preserve chat behavior and appearance.
+
 ## 0.1.0-dev.20 — 2026-12-08
 
 - Organize product composition, lifecycle, native adapters, history and settings screens by responsibility; preserve existing appearance, hooks, commands, profiles and saved data.

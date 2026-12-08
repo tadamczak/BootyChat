@@ -3,13 +3,11 @@ local Chat = BootyChat
 local Assert = assert
 local function error(message) Assert(false, message) end
 local Native = {}
-Chat.Modules.NativeChat = Native
 Chat.Adapters.NativeChat = Native
-local Configuration = Chat.Services.Configuration
 local UI = (Chat.UI or BootyLib.UI).ComponentsAPI
 local records, editRecord = {}, nil
 local state = {active = false, restorationBlocked = false, windows = 0, foreignChanges = 0, deferredWheels = 0}
-local store, failureObserver, tabResizeLease, tabMovementLease, mouseOverLease
+local failureObserver, tabResizeLease, tabMovementLease, mouseOverLease
 local competingOwners = {"pfUI", "Prat", "Chatter"}
 local fonts = {friz = "Fonts\\FRIZQT__.TTF", arial = "Fonts\\ARIALN.TTF",
     morpheus = "Fonts\\MORPHEUS.TTF", skurri = "Fonts\\SKURRI.TTF"}
@@ -1196,8 +1194,6 @@ end
 local function ReadMovable(frame) return Enabled(frame:IsMovable()) end
 local function SetMovable(frame,value) return frame:SetMovable(value and 1 or nil) end
 function Native.SetInputEditing(value,save)
-    if type(value)~="boolean" then return false,"Choose input editing on or off." end
-    if not state.active then if not value then return true end;return false,"Enable BootyChat before moving its input." end
     local ok,reason=Call(function()
         CancelInputDrag()
         if not value then
@@ -1246,27 +1242,22 @@ function Native.SetInputEditing(value,save)
     end
     return true
 end
-local function ApplyAll()
-    state.windows = 0
-    for id = 1, Configuration.WindowCount() do
-        local frame = Global("ChatFrame" .. id)
-        if frame then
-            local record = records[id]
-            if record and record.frame ~= frame then error("ChatFrame" .. id .. " was replaced.") end
-            if not record then record = NewRecord(frame, "ChatFrame" .. id); records[id] = record end
-            ApplyWindow(record, Configuration.Resolve(store, id))
-            state.windows = state.windows + 1
-        elseif id == 1 then error("Native ChatFrame1 is unavailable.") end
-    end
-    CancelInputDrag()
-    local inputOptions=Configuration.ResolveEditbox(store)
-    ApplyEditbox(inputOptions)
-    InputInsets(inputOptions)
+-- Narrow native ports: the feature controller chooses windows/preferences.
+function Native.FindWindow(id) return Global("ChatFrame"..id) end
+function Native.ApplyWindow(id,options,frame)
+    local record=records[id]
+    if record and record.frame~=frame then error("ChatFrame"..id.." was replaced.") end
+    if not record then record=NewRecord(frame,"ChatFrame"..id);records[id]=record end
+    ApplyWindow(record,options);state.windows=state.windows+1
+end
+function Native.ApplyInput(options)
+    ApplyEditbox(options);InputInsets(options)
+end
+Native.CancelInputDrag=CancelInputDrag
+function Native.FinishApply()
     if state.dockChanged then
-        if type(FCF_DockUpdate) ~= "function" then error("Native chat docking layout is unavailable.") end
-        state.dockDirty = true
-        Must(FCF_DockUpdate)
-        state.dockChanged = nil
+        if type(FCF_DockUpdate)~="function" then error("Native chat docking layout is unavailable.") end
+        state.dockDirty=true;Must(FCF_DockUpdate);state.dockChanged=nil
     end
 end
 local function Disable(record)
@@ -1405,15 +1396,10 @@ function Native.Stop()
     end
     state.restorationBlocked = failure ~= nil
     if failure then state.failure = failure; return false, failure end
-    store, state.failure = nil, nil
+    state.failure = nil
     return true
 end
-local function Apply(value, refresh)
-    local valid, reason = Configuration.Validate(value)
-    if not valid then return false, reason end
-    if not state.active then return false, "Native chat is not active." end
-    store = value or {}
-    local ran, failure = Call(function()
+function Native.BeginApply(refresh)
         local owner = CompetingOwner()
         if owner then error(owner) end
         InstallTabResize()
@@ -1444,24 +1430,9 @@ local function Apply(value, refresh)
                 end
             end
         end
-        ApplyAll()
-    end)
-    if ran then state.failure = nil; return true end
-    local restored, restoreReason = Native.Stop()
-    state.failure = tostring(failure) .. (restored and "" or " Restoration: " .. tostring(restoreReason))
-    return false, state.failure
+    state.windows=0
 end
-function Native.Apply(value) return Apply(value, false) end
-function Native.Refresh(value) return Apply(value, true) end
-function Native.Start(value)
-    local valid, reason = Configuration.Validate(value)
-    if not valid then return false, reason end
-    if state.restorationBlocked then
-        local restored, failure = Native.Stop()
-        if not restored then return false, failure end
-    end
-    state.active = true
-    return Native.Apply(value)
-end
+function Native.Activate() state.active=true end
+Native.Invoke=Call
 function Native.GetState() return state end
-function Native.SetFailureObserver(observer) failureObserver = type(observer) == "function" and observer or nil end
+function Native.SetFailureObserver(observer) failureObserver=type(observer)=="function" and observer or nil end

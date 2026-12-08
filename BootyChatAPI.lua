@@ -16,6 +16,16 @@ function Chat.GetDatabaseStatistics()
     return {collections = {{id = "historyMessages", label = "Stored history messages", path = {"historyData", "records"}, unit = "Messages", valueType = "table", emptyWhenMissing = true}}}
 end
 
+-- Composition is the only place that connects feature UI to Core/data APIs.
+local Configuration,History=Chat.Services.Configuration,Chat.Services.History
+local historyOptions={windowCount=Configuration.WindowCount,windowLabel=Configuration.WindowLabel,
+    formatTime=History.FormatTime,plainText=History.PlainText,buildCopy=History.BuildCopy,
+    getHistory=Runtime.GetHistory,getStatus=Runtime.GetHistoryStatus,getStore=Chat.Database.Ensure,
+    setEnabled=Runtime.SetEnabled,resetWindow=Runtime.ResetWindow,clearHistory=Runtime.ClearHistory}
+Runtime.SetViewFactory(function(parent,host) return Chat.Modules.Overview.Create(parent,host,historyOptions) end)
+Chat.Core.Settings.Configure(Chat.Modules.Settings)
+Chat.Modules.Settings.GetSettings=Chat.GetSettings -- retained descriptor API
+
 Chat.Product = {
     id = "chat", name = "BootyChat", title = "BootyChat", settingsLabel = "Chat",
     version = Chat.version, apiVersion = Chat.API_VERSION, namespace = Chat,

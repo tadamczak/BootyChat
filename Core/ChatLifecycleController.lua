@@ -3,7 +3,7 @@ local Chat = BootyChat
 local Assert = assert
 local function error(message) Assert(false, message) end
 local Configuration = Chat.Services.Configuration
-local Native = Chat.Adapters.NativeChat
+local Native = Chat.Controllers.NativeChat
 local Capture = Chat.Adapters.MessageCapture
 local History = Chat.Services.History
 local MessageProcessing = Chat.Adapters.MessageProcessing
@@ -192,9 +192,19 @@ end
 function Runtime.IsAvailable() return state.initialized and not state.stopped end
 function Runtime.GetState() return state end
 function Runtime.GetHistory() return state.history end
+function Runtime.GetHistoryStatus()
+    local store,storeFailure=Chat.Database.Ensure()
+    local native,capture=Native.GetState(),Capture.GetState()
+    local status=state.failure or state.historyFailure or storeFailure or ""
+    if status=="" and native.deferredWheels>0 then status="Another addon controls scrolling in "..native.deferredWheels.." window(s)." end
+    if status=="" and capture.deferred>0 then status="Another addon controls messages in "..capture.deferred.." window(s)." end
+    if status=="" and not capture.collecting then status="History collection is paused." end
+    return store and store.enabled,status
+end
 function Runtime.IsBusy() return false end
+function Runtime.SetViewFactory(factory) state.createView=assert(factory) end
 function Runtime.CreateView(parent, host)
-    if not state.view then state.view = Chat.Modules.Overview.Create(parent, host) end
+    if not state.view then state.view = state.createView(parent, host) end
     return state.view
 end
 function Runtime.Start()
