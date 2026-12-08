@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.20 — 2026-12-08
+
+- Organize product composition, lifecycle, native adapters, history and settings screens by responsibility; preserve existing appearance, hooks, commands, profiles and saved data.
+
 ## 0.1.0-dev.19 — 2026-12-05
 
 - Update shared UI integration. Requires BootyLib 0.2.0-dev.2 or later.

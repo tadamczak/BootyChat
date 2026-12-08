@@ -1,4 +1,6 @@
 local Chat = BootyChat
+local Screen = {}
+Chat.Modules.Settings = Screen
 -- Shared Settings uses thrown failures to reject values and undo a profile.
 local Assert = assert
 local function error(message) Assert(false, message) end
@@ -259,7 +261,7 @@ local function Build()
     }
     for _, definition in ipairs(moderationDefinitions) do AddModeration(definition) end
 end
-function Chat.GetSettings()
+function Screen.GetSettings()
     local store = Chat.Database.Ensure()
     if not store then return nil end
     if not fields or count ~= Configuration.WindowCount() then Build() end

@@ -1,6 +1,7 @@
 local Chat = BootyChat
 local Capture = {}
 Chat.Modules.HistoryCapture = Capture
+Chat.Adapters.MessageCapture = Capture
 local Assert = assert
 local function Raise(message) Assert(false, message) end
 local Configuration = Chat.Services.Configuration

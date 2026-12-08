@@ -4,6 +4,7 @@ local Assert = assert
 local function error(message) Assert(false, message) end
 local Native = {}
 Chat.Modules.NativeChat = Native
+Chat.Adapters.NativeChat = Native
 local Configuration = Chat.Services.Configuration
 local UI = (Chat.UI or BootyLib.UI).ComponentsAPI
 local records, editRecord = {}, nil

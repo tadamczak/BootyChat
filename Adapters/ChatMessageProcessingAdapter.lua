@@ -1,5 +1,6 @@
 local Processing = {}
 BootyChat.Modules.MessageProcessing = Processing
+BootyChat.Adapters.MessageProcessing = Processing
 local Moderation = BootyChat.Services.Moderation
 local Assert = assert
 local function Raise(message) Assert(false, message) end

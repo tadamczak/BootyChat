@@ -3,10 +3,10 @@ local Chat = BootyChat
 local Assert = assert
 local function error(message) Assert(false, message) end
 local Configuration = Chat.Services.Configuration
-local Native = Chat.Modules.NativeChat
-local Capture = Chat.Modules.HistoryCapture
+local Native = Chat.Adapters.NativeChat
+local Capture = Chat.Adapters.MessageCapture
 local History = Chat.Services.History
-local MessageProcessing = Chat.Modules.MessageProcessing
+local MessageProcessing = Chat.Adapters.MessageProcessing
 local Runtime = {}
 Chat.Core.Runtime = Runtime
 local state = {initialized = false, stopped = false, batchDepth = 0}
