@@ -19,7 +19,7 @@ function Capture.SetProcessor(value)
         type(value.Evaluate) ~= "function" or type(value.Commit) ~= "function" or type(value.Reset) ~= "function") then
         return false, "A chat message processor is required."
     end
-    processor, state.processor = value, value
+    processor = value
     return true
 end
 function Capture.SetCollecting(value)
@@ -210,5 +210,9 @@ function Capture.Start(value)
     state.active = true
     return Capture.Apply(value)
 end
-function Capture.GetState() return state end
+function Capture.GetState()
+    return {active=state.active, collecting=state.collecting, restorationBlocked=state.restorationBlocked,
+        deferred=state.deferred, windows=state.windows, foreignChanges=state.foreignChanges,
+        failure=state.failure, processor=processor and true or nil, resetBlocked=state.resetBlocked and true or nil}
+end
 function Capture.SetFailureObserver(callback) observer = type(callback) == "function" and callback or nil end

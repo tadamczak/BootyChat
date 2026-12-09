@@ -190,7 +190,20 @@ function Runtime.OnHostReady(host)
     return Runtime.Start()
 end
 function Runtime.IsAvailable() return state.initialized and not state.stopped end
-function Runtime.GetState() return state end
+function Runtime.GetState()
+    return {initialized=state.initialized, stopped=state.stopped, batchDepth=state.batchDepth,
+        subscribed=state.subscribed, logoutSubscribed=state.logoutSubscribed,
+        historyFailure=state.historyFailure, processingActive=state.processingActive,
+        applying=state.applying, persist=state.persist, collecting=state.collecting,
+        failure=state.failure, batchDirty=state.batchDirty, hasView=state.view~=nil}
+end
+function Runtime.AddProfilingTargets(descriptor, diagnostics)
+    diagnostics.AddProfilingFunction(descriptor, state.processing, "Evaluate", "Evaluate message", true)
+    diagnostics.AddProfilingFunction(descriptor, state.processing, "Commit", "Commit message", true)
+    diagnostics.AddProfilingFunction(descriptor, state.history, "Append", "Append history", true)
+    diagnostics.AddProfilingFunction(descriptor, state.history, "Query", "Query history", true)
+    diagnostics.AddProfilingFunction(descriptor, state.history, "Snapshot", "Snapshot history", true)
+end
 function Runtime.GetHistory() return state.history end
 function Runtime.GetHistoryStatus()
     local store,storeFailure=Chat.Database.Ensure()

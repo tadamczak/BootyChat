@@ -1,5 +1,24 @@
 local Configuration = {}
 BootyChat.Services.Configuration = Configuration
+local backgroundTextures, borderTextures = {}, {}
+
+-- Composition supplies identifiers only; keep no reference to UI metadata.
+function Configuration.ConfigureTextures(backgrounds, borders)
+    if type(backgrounds) ~= "table" or type(borders) ~= "table" then
+        return false, "Chat texture catalogues must be tables."
+    end
+    local backgroundIds, borderIds = {}, {}
+    for id in pairs(backgrounds) do
+        if type(id) ~= "string" then return false, "Chat texture identifiers must be strings." end
+        backgroundIds[id] = true
+    end
+    for id in pairs(borders) do
+        if type(id) ~= "string" then return false, "Chat texture identifiers must be strings." end
+        borderIds[id] = true
+    end
+    backgroundTextures, borderTextures = backgroundIds, borderIds
+    return true
+end
 
 local defaults = {
     backgroundTexture="color", borderTexture="project", borderScalePct=100,
@@ -81,8 +100,8 @@ function Configuration.ValidateValue(key, value, editbox)
     elseif key == "tabBorderMode" then valid = type(value) == "string" and borderModes[value]
     elseif key == "borderStyle" or key == "tabBorderStyle" then
         valid = type(value) == "string" and (borderStyles[value] or key == "tabBorderStyle" and value == "inherit")
-    elseif key == "backgroundTexture" then valid = type(value)=="string" and (value=="color" or BootyLib.UI.ComponentsAPI.ExtractedTextures.backgrounds[value]~=nil)
-    elseif key == "borderTexture" then valid = type(value)=="string" and (value=="project" or BootyLib.UI.ComponentsAPI.ExtractedTextures.chatBorders[value]~=nil)
+    elseif key == "backgroundTexture" then valid = type(value)=="string" and (value=="color" or backgroundTextures[value]~=nil)
+    elseif key == "borderTexture" then valid = type(value)=="string" and (value=="project" or borderTextures[value]~=nil)
     elseif key == "borderScalePct" then valid = Integer(value,25,300)
     elseif key == "backgroundAlpha" then valid = Finite(value) and (value == -1 or value >= 0 and value <= 1)
     elseif key == "shadowAlpha" or key == "tabShadowAlpha" or key == "borderAlpha" or key == "tabBorderAlpha" then

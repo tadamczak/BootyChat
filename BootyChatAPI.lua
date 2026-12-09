@@ -1,15 +1,11 @@
 local Chat = BootyChat
 local Runtime = Chat.Core.Runtime
 function Chat.GetProfilingTargets()
-    local D, state = BootyLib.Diagnostics, Runtime.GetState()
+    local D = BootyLib.Diagnostics
     local descriptor = D.CreateProfilingDescriptor(Chat.version,
         "Chat message evaluation/commit, history append/query/snapshot and native appearance refresh. Existing history/processor instances only; native renderer and other chat addons are excluded.")
     D.AddProfilingFunction(descriptor, Chat.Modules.NativeChat, "Apply", "Native appearance refresh")
-    D.AddProfilingFunction(descriptor, state.processing, "Evaluate", "Evaluate message", true)
-    D.AddProfilingFunction(descriptor, state.processing, "Commit", "Commit message", true)
-    D.AddProfilingFunction(descriptor, state.history, "Append", "Append history", true)
-    D.AddProfilingFunction(descriptor, state.history, "Query", "Query history", true)
-    D.AddProfilingFunction(descriptor, state.history, "Snapshot", "Snapshot history", true)
+    Runtime.AddProfilingTargets(descriptor, D)
     return descriptor
 end
 function Chat.GetDatabaseStatistics()
@@ -18,6 +14,8 @@ end
 
 -- Composition is the only place that connects feature UI to Core/data APIs.
 local Configuration,History=Chat.Services.Configuration,Chat.Services.History
+local textures=BootyLib.UI.ComponentsAPI.ExtractedTextures
+assert(Configuration.ConfigureTextures(textures.backgrounds,textures.chatBorders))
 local historyOptions={windowCount=Configuration.WindowCount,windowLabel=Configuration.WindowLabel,
     formatTime=History.FormatTime,plainText=History.PlainText,buildCopy=History.BuildCopy,
     getHistory=Runtime.GetHistory,getStatus=Runtime.GetHistoryStatus,getStore=Chat.Database.Ensure,

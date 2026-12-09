@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.23 — 2026-12-09
+
+- Protect runtime and capture diagnostic state from external mutation; supply texture identifiers to configuration through product composition, preserving chat appearance and processing.
+
 ## 0.1.0-dev.22 — 2026-12-09
 
 - Isolate history model, controller and screen; keep native status private and split window, tab and input ownership without changing chat behavior or appearance.
