@@ -2,7 +2,7 @@
 ## Title: BootyChat
 ## Notes: Native chat appearance, history, optional message filters and mentions. Standalone or integrated into Booty Suite.
 ## Author: Mukla
-## Version: 0.1.0-dev.21
+## Version: 0.1.0-dev.22
 ## Dependencies: BootyLib
 ## SavedVariables: BootyChatDB
 
@@ -11,6 +11,11 @@ Services\HistoryService.lua
 Services\ModerationService.lua
 Services\ConfigurationService.lua
 Core\Database.lua
+Adapters\NativeChatConstants.lua
+Adapters\NativeChatLeaseAdapter.lua
+Adapters\NativeChatWindowAdapter.lua
+Adapters\NativeChatTabAdapter.lua
+Adapters\NativeChatInputAdapter.lua
 Adapters\NativeChatAdapter.lua
 Features\Chat\NativeChatController.lua
 Adapters\ChatMessageProcessingAdapter.lua

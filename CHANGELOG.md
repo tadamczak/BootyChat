@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.22 — 2026-12-09
+
+- Isolate history model, controller and screen; keep native status private and split window, tab and input ownership without changing chat behavior or appearance.
+
 ## 0.1.0-dev.21 — 2026-12-09
 
 - Separate history orchestration from presentation, native window policy from client ports, Core settings bindings from screen metadata, and compose their dependencies in the product entry; preserve chat behavior and appearance.

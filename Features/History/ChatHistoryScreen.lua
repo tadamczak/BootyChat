@@ -30,7 +30,7 @@ local function Action(view, label, width, callback, parent, icon)
 end
 local function Settings() this.historyView.host.OpenSettings() end
 local function ToggleEnabled() this.historyView:ToggleEnabled() end
-local function ToggleLive() local view = this.historyView; view:SetLive(not view.live) end
+local function ToggleLive() local view = this.historyView; view:SetLive(not view.model.live) end
 local function ResetAppearance() this.historyView:OpenResetMenu() end
 local function Search() this.historyView:Search() end
 local function ClearSearch() this.historyView:ClearSearch() end
@@ -64,7 +64,8 @@ local function PreviewLink()
 end
 local function CloseCopy() this.historyPopup:Hide() end
 
-function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
+function HistoryView.Create(parent, host, onBack, layoutOwner, options, model)
+    local view={model=model}
     local frame = UI.CreateContainer(nil, parent)
     frame:SetAllPoints(parent)
     local canvas = UI.CreateResponsiveCanvas(frame, "BootyChatHistoryCanvas")
@@ -87,7 +88,7 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
     end
     local choiceLabel, choice = UI.CreateChoiceField({parent = view.filterPanel, x = 0, y = 0, label = "", initialText = "All windows",
         width = 160, height = 14 + table.getn(choices) * 20, firstY = -7, step = 20, buttonOffset = 0, choices = choices,
-        getValue = function() return view.windowId or 0 end,
+        getValue = function() return model.windowId or 0 end,
         onSelect = function(id)
             view:SetWindow(id)
         end})
@@ -135,7 +136,7 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
         if failure and host.Print then host.Print(message) end
         self.status:SetText(Escape(message))
         if message ~= "" then self.status:Show() else self.status:Hide() end
-        if not self.refreshing then
+        if not model.refreshing then
             local laidOut, reason = pcall(self.OnResize, self)
             if not laidOut then
                 self.rendering = nil;self:FailQuery()
@@ -175,10 +176,10 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
         if not frame:IsVisible() or not self.resultTop or self.rendering then return end
         self.rendering = true
         local scrollOffset, visible, width = UI.Table.LayoutViewport(self.table.scroll, canvas, 8, self.resultTop,
-            self.resultWidth, self.resultHeight, table.getn(self.records), ROW_STEP, PAGE_SIZE)
+            self.resultWidth, self.resultHeight, table.getn(model.records), ROW_STEP, PAGE_SIZE)
         self.table.resolvedWidth, self.table.visibleRows, self.table.offset = width, visible, scrollOffset
         for index = 1, PAGE_SIZE do
-            local row, record = self.rows[index], self.records[scrollOffset + index]
+            local row, record = self.rows[index], model.records[scrollOffset + index]
             if record and index <= visible then
                 row.record = record; row:ClearAllPoints(); row:SetPoint("TOPLEFT", canvas, "TOPLEFT", 8, -(self.resultTop + (index - 1) * ROW_STEP))
                 row:SetWidth(width); row:SetHeight(20)
@@ -191,8 +192,8 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
                     UI.Table.Cell(row.message, row, 104, math.max(1, width - 108), 20, self.rowText[scrollOffset + index])
                 end
                 row.message:SetTextColor(record.r, record.g, record.b)
-                UI.StyleSelectableTableRow(row, math.mod(self.offset + scrollOffset + index, 2) == 0,
-                    self.selectedRecord and self.selectedRecord.id == record.id)
+                UI.StyleSelectableTableRow(row, math.mod(model.offset + scrollOffset + index, 2) == 0,
+                    model.selectedRecord and model.selectedRecord.id == record.id)
                 row:Show()
             else row.record = nil; row:Hide() end
         end
@@ -230,7 +231,7 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
         self.compact = previewTop - 24 - self.resultTop < ROW_STEP
         if self.compact then
             -- Whole-body scrolling owns overflow; the logical table has no second gutter.
-            self.resultHeight = math.max(1, table.getn(self.records)) * ROW_STEP
+            self.resultHeight = math.max(1, table.getn(model.records)) * ROW_STEP
             previewTop = self.resultTop + self.resultHeight + 24
         else self.resultHeight = previewTop - 24 - self.resultTop end
         self.previewLabel:ClearAllPoints(); self.previewLabel:SetPoint("TOPLEFT", canvas, "TOPLEFT", 8, -(previewTop - 18))
@@ -252,26 +253,26 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
     end
     function view:PresentPage()
         self.table.scroll.offset = 0
-        self.liveButton:SetText(self.live and "Pause" or "Live")
-        UI.SetActionButtonIcon(self.liveButton, self.live and "disable" or "enable")
+        self.liveButton:SetText(model.live and "Pause" or "Live")
+        UI.SetActionButtonIcon(self.liveButton, model.live and "disable" or "enable")
         for index = 2, table.getn(choices) do
             local text = options.windowLabel(index - 1)
             choices[index].text = text
             local option = choice.panel.options[index]
             option.choiceText = text; option:SetText(text)
         end
-        choice:SetText(self.windowId and options.windowLabel(self.windowId) or "All windows")
+        choice:SetText(model.windowId and options.windowLabel(model.windowId) or "All windows")
         -- Parsing happens once per page refresh, never in the row-scroll callback.
         for index = 1, PAGE_SIZE do
-            local record = self.records[index]
+            local record = model.records[index]
             if record then
                 self.rowText[index] = PreviewText(record.text,options.plainText)
                 self.rowTime[index] = options.formatTime(record.at) .. " [" .. record.windowId .. "]"
             else self.rowText[index], self.rowTime[index] = nil, nil end
         end
-        self.pageLabel:SetText(self.total == 0 and "0 results" or (self.offset + 1) .. "-" .. (self.offset + table.getn(self.records)) .. " / " .. self.total)
-        Enable(self.previousButton, self.offset > 0); Enable(self.nextButton, self.offset + PAGE_SIZE < self.total)
-        Enable(self.copyPageButton, table.getn(self.records) > 0)
+        self.pageLabel:SetText(model.total == 0 and "0 results" or (model.offset + 1) .. "-" .. (model.offset + table.getn(model.records)) .. " / " .. model.total)
+        Enable(self.previousButton, model.offset > 0); Enable(self.nextButton, model.offset + PAGE_SIZE < model.total)
+        Enable(self.copyPageButton, table.getn(model.records) > 0)
 
     end
     function view:PresentCopy(text)
@@ -327,6 +328,7 @@ function HistoryView.Create(parent, host, onBack, layoutOwner, options, view)
     end
     local cleanup=view.Cleanup
     view.historySurface={
+        message=function(text,failure) return view:Message(text,failure) end,
         visible=function() return frame:IsVisible() end,
         copyVisible=function() return view.copyPopup and view.copyPopup:IsVisible() end,
         schedule=function() frame:SetScript("OnUpdate",FlushHistory) end,
