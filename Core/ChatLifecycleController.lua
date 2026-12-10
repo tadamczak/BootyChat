@@ -199,10 +199,10 @@ function Runtime.GetState()
 end
 function Runtime.AddProfilingTargets(descriptor, diagnostics)
     diagnostics.AddProfilingFunction(descriptor, state.processing, "Evaluate", "Evaluate message", true)
-    diagnostics.AddProfilingFunction(descriptor, state.processing, "Commit", "Commit message", true)
+    diagnostics.AddProfilingFunction(descriptor, state.processing, "Commit", "Commit message", true, 2, 1)
     diagnostics.AddProfilingFunction(descriptor, state.history, "Append", "Append history", true)
     diagnostics.AddProfilingFunction(descriptor, state.history, "Query", "Query history", true)
-    diagnostics.AddProfilingFunction(descriptor, state.history, "Snapshot", "Snapshot history", true)
+    diagnostics.AddProfilingFunction(descriptor, state.history, "Snapshot", "Snapshot history", true, 1, 1)
 end
 function Runtime.GetHistory() return state.history end
 function Runtime.GetHistoryStatus()

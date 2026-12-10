@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.24 — 2026-12-10
+
+- Declare verified profiling call signatures for safe BootyProfiler timing and heap attribution; gameplay behavior is unchanged.
+
 ## 0.1.0-dev.23 — 2026-12-09
 
 - Protect runtime and capture diagnostic state from external mutation; supply texture identifiers to configuration through product composition, preserving chat appearance and processing.
