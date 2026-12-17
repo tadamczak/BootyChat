@@ -149,6 +149,9 @@ local function ReleaseProperty(record, key)
         record.leases[key] = nil
         return true, nil, true
     end
+    -- A compound restore can write some anchors and then be declined. Retain
+    -- that observed result as our last write so Stop can retry it safely.
+    if inspected then lease.applied = actual end
     return false, tostring(not written and failure or not inspected and actual or
         WriteFailure(record, key, lease.original, actual, true))
 end

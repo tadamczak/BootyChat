@@ -19,6 +19,7 @@ local SetHeight=lease.SetHeight
 local ReadHitRect=lease.ReadHitRect
 local SetHitRect=lease.SetHitRect
 local ReadPoints=lease.ReadPoints
+local SetPoints=lease.SetPoints
 local CopyPoints=lease.CopyPoints
 local Require=lease.Require
 local Must=lease.Must
@@ -35,6 +36,8 @@ local Disable=lease.Disable
 local Release=lease.Release
 local records={}
 local tabResizeLease,tabMovementLease,mouseOverLease
+local ApplyCaption,ApplyHighlight
+local function ApplyPresentation(record) ApplyCaption(record);ApplyHighlight(record) end
 local fonts=BootyChat.Adapters.NativeChatConstants.fonts
 local standardBorders=BootyChat.Adapters.NativeChatConstants.standardBorders
 local tabTextureNames=BootyChat.Adapters.NativeChatConstants.tabTextureNames
@@ -109,6 +112,10 @@ local function InstallTabResize()
             lease.applying=true
             local fitted,reason=Call(FitTab,record,record.tab,record.tabText.frame,record.tabOptions)
             lease.applying=false
+            if not fitted then return ReportFailure(reason) end
+        end
+        if record.tabOptions then
+            local fitted,reason=Call(ApplyPresentation,record)
             if not fitted then return ReportFailure(reason) end
         end
         return result
@@ -368,10 +375,97 @@ local function TabPosition(record, tab, options)
     end
     if not PropertyEqual("points", lease.applied, expected) then error(record.name .. " tab position write was declined.") end
 end
-local function TabAppearance(record, tab, options)
+local function TabStyle(options)
     local style = options.tabBorderStyle or (options.tabBorderMode == "on" and "project" or
         options.tabBorderMode == "off" and "none" or "inherit")
     if style == "inherit" then style = options.goldBorder and "project" or "native" end
+    return style
+end
+local function ReadAlignH(frame) return frame:GetJustifyH() end
+local function SetAlignH(frame,value) return frame:SetJustifyH(value) end
+local function ReadAlignV(frame) return frame:GetJustifyV() end
+local function SetAlignV(frame,value) return frame:SetJustifyV(value) end
+ApplyCaption=function(record)
+    if not record.tabText then return end
+    local options,tab,text=record.tabOptions,record.tab,record.tabText
+    local size=ReadFont(text.frame)[2]
+    local height=math.max(1,math.min(tab:GetHeight(),size+2))
+    local width=text.frame:GetWidth()
+    if width<=0 then width=text.frame:GetStringWidth() end
+    local x=math.min(options.tabTextPaddingX,math.max(0,tab:GetWidth()-width))
+    local y=math.min(options.tabTextPaddingY,math.max(0,tab:GetHeight()-height))
+    local h,v=options.tabTextAlignH,options.tabTextAlignV
+    local point=(v=="MIDDLE" and "" or v)..(h=="CENTER" and "" or h)
+    if point=="" then point="CENTER" end
+    x=h=="LEFT" and x or h=="RIGHT" and -x or 0
+    y=v=="TOP" and -y or v=="BOTTOM" and y or 0
+    Require(text.frame,{"GetJustifyH","SetJustifyH","GetJustifyV","SetJustifyV"},text.name)
+    -- Native resize remains the sole owner of caption width. A single anchor
+    -- avoids changing its measured width through opposing anchor constraints.
+    Property(text,"height",ReadHeight,SetHeight,height)
+    Property(text,"points",ReadPoints,SetPoints,{{point,tab,point,x,y}})
+    Property(text,"justifyH",ReadAlignH,SetAlignH,options.tabTextAlignH)
+    Property(text,"justifyV",ReadAlignV,SetAlignV,options.tabTextAlignV)
+end
+local function Art(record,key,frame)
+    record.tabArt=record.tabArt or {}
+    local art=record.tabArt[key]
+    if art and art.frame~=frame then error(record.name.." tab artwork was replaced.") end
+    if not art then art={frame=frame,name=record.name.."Tab"..key,leases={},textures={},buttons={}};record.tabArt[key]=art end
+    return art
+end
+local function ReadGlowColor(frame) local r,g,b,a=frame:GetVertexColor();return {r,g,b,a or 1} end
+local function SetGlowColor(frame,value) return frame:SetVertexColor(value[1],value[2],value[3],value[4]) end
+local function ReadTexture(frame) return frame:GetTexture() end
+local function SetTexture(frame,value) return frame:SetTexture(value) end
+local function ReadBlend(frame) return frame:GetBlendMode() end
+local function SetBlend(frame,value) return frame:SetBlendMode(value) end
+local function ReadGlowBounds(frame) return {points=ReadPoints(frame),height=frame:GetHeight()} end
+local function SetGlowBounds(frame,value)
+    if frame:ClearAllPoints()==false or frame:SetHeight(value.height)==false then return false end
+    for _,point in ipairs(value.points) do if frame:SetPoint(unpack(point))==false then return false end end
+end
+local function HighlightArt(record,key,region,parent,mode,keepBounds)
+    local art=Art(record,key,region)
+    -- Restore dependent anchors/height together, including clients whose anchored
+    -- getters derive height from the parent rather than the last SetHeight call.
+    if not keepBounds then
+        Property(art,"geometry",ReadGlowBounds,SetGlowBounds,{height=record.tab:GetHeight(),points={{"TOPLEFT",parent,"TOPLEFT",0,0},{"BOTTOMRIGHT",parent,"BOTTOMRIGHT",0,0}}})
+    end
+    local options=record.tabOptions
+    if mode=="none" then Texture(record,"Tab"..key,true,region)
+    else local ok,reason=ReleaseTexture(record,"Tab"..key);if not ok then error(reason) end end
+    local custom=mode=="color"
+    Property(art,"texture",ReadTexture,SetTexture,custom and "Interface\\Buttons\\WHITE8X8" or nil)
+    Property(art,"blend",ReadBlend,SetBlend,custom and "BLEND" or nil)
+    local color
+    if custom then local c=options.tabHighlightColor;color={c[1],c[2],c[3],options.tabHighlightAlpha}
+    elseif mode~="none" and options.tabHighlightAlpha~=1 then
+        local c=art.leases.tint and art.leases.tint.original or ReadGlowColor(region)
+        color={c[1],c[2],c[3],c[4]*options.tabHighlightAlpha}
+    end
+    Property(art,"tint",ReadGlowColor,SetGlowColor,color)
+end
+ApplyHighlight=function(record)
+    local options,tab=record.tabOptions,record.tab
+    local mode=options.tabHighlightMode
+    if mode=="inherit" then mode=TabStyle(options)=="native" and options.tabBackground=="native" and "native" or "none" end
+    -- ChatTabTemplate's HighlightTexture is anonymous in the stock client.
+    local region=type(tab.GetHighlightTexture)=="function" and tab:GetHighlightTexture() or Global(record.name.."TabHighlightTexture")
+    if region then HighlightArt(record,"HighlightTexture",region,tab,mode) end
+    local flash=Global(record.name.."TabFlash")
+    if flash and type(flash.GetRegions)=="function" then
+        local art=Art(record,"FlashFrame",flash)
+        Property(art,"points",ReadPoints,SetPoints,{{"TOPLEFT",tab,"TOPLEFT",0,0},{"BOTTOMRIGHT",tab,"BOTTOMRIGHT",0,0}})
+        for index,texture in ipairs({flash:GetRegions()}) do
+            -- The native flash texture already fills its frame. Move the frame,
+            -- preserving that dependency instead of leasing a second rectangle.
+            if texture:GetObjectType()=="Texture" then HighlightArt(record,"FlashTexture"..index,texture,flash,mode,true) end
+        end
+    end
+end
+local function TabAppearance(record, tab, options)
+    local style=TabStyle(options)
     local project = style == "project"
     if tab.openBorder and tab.openBorder ~= record.tabBorder then
         if project then error(record.name .. " tab border has another owner.") end
@@ -414,15 +508,18 @@ local function TabAppearance(record, tab, options)
     for _, suffix in ipairs(tabTextureNames) do
         local name = "Tab" .. suffix
         local region=Global(record.name..name)
-        if region then
+        if region and suffix~="HighlightTexture" then
             record.tabArt=record.tabArt or {}
             local art=record.tabArt[suffix]
             if not art then art={frame=region,name=record.name..name,leases={},textures={},buttons={}};record.tabArt[suffix]=art end
             Property(art,"height",ReadHeight,SetHeight,options.tabHeight>0 and options.tabHeight or nil)
         end
-        if style ~= "native" or options.tabBackground~="native" then Texture(record, name, true)
+        if suffix=="HighlightTexture" then
+            -- The actual named or anonymous highlight is handled independently below.
+        elseif style ~= "native" or options.tabBackground~="native" then Texture(record, name, true)
         else local restored, reason = ReleaseTexture(record, name); if not restored then error(reason) end end
     end
+    ApplyPresentation(record)
     TabPosition(record, tab, options)
 end
 local function ReleaseTabVisibility(record)
@@ -607,9 +704,10 @@ function Adapter.ReleaseResources(id)
         elseif record.tab and record.tab.openBorder==record.tabBorder then record.tab.openBorder=nil end
     end
     for _,key in ipairs({"tabSurface","tabBackground"}) do if record[key] then local hidden,reason=HideSurface(record[key]);if not hidden then failure=failure or reason end end end
-    if record.tabRecord then local released,reason=Attempt(Release,record.tabRecord);if not released then failure=failure or reason end end
+    -- Release dependent child geometry while the owned tab dimensions still
+    -- match the applied values, then restore their native parent dimensions.
     if record.tabArt then for _,art in pairs(record.tabArt) do local released,reason=Attempt(Release,art);if not released then failure=failure or reason end end end
-    for _,key in ipairs({"tabText","tabLayout"}) do if record[key] then local released,reason=Attempt(Release,record[key]);if not released then failure=failure or reason end end end
+    for _,key in ipairs({"tabText","tabRecord","tabLayout"}) do if record[key] then local released,reason=Attempt(Release,record[key]);if not released then failure=failure or reason end end end
     return failure==nil,failure
 end
 return Adapter

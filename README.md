@@ -23,6 +23,7 @@ scrolling and the shared input box.
 - Solid, azure, fine-gold and parchment backgrounds with opacity and separate margins.
 - Project, azure-crystal and fine-gold window borders with scale and opacity. Extracted corners keep their shape when the chat resizes.
 - Separate tab width/height, solid or textured backgrounds, fonts, shadows, active/inactive text colors, border styles/colors and position offsets.
+- Tab text alignment and edge margins; fitted native glow, solid-color highlighting or no highlight, with color and opacity controls. These settings support Global, individual windows and appearance profiles.
 - Mouse-wheel speed, Shift-wheel to the top or bottom, optional scroll-button hiding.
 - Native window-size overrides and input position, width, minimum height, gap and arrow-key behavior.
 - Input fonts, shadows, background color and opacity, and native/project/dialog/tooltip borders.

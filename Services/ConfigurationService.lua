@@ -32,6 +32,8 @@ local defaults = {
     tabFont = "inherit", tabFontSize = -1, tabFontOutline = "inherit", tabBorderMode = "inherit",
     tabBorderStyle = "legacy", tabBorderColor = {1, 0.78, 0.2}, tabBorderAlpha = 1,
     tabOffsetX = 0, tabOffsetY = 0, tabWidth = 0, tabHeight = 0,
+    tabTextAlignH = "CENTER", tabTextAlignV = "MIDDLE", tabTextPaddingX = 8, tabTextPaddingY = 2,
+    tabHighlightMode = "inherit", tabHighlightColor = {1, 0.82, 0}, tabHighlightAlpha = 1,
     tabsAlwaysVisible = false, tabBackground = "native", tabBackgroundColor = {0.02,0.02,0.02}, tabBackgroundAlpha = 0.65,
     backgroundMarginTop = -1, backgroundMarginBottom = -1, backgroundMarginLeft = -1, backgroundMarginRight = -1,
     tabColorMode = "native", tabActiveColor = {1, 0.82, 0}, tabInactiveColor = {0.7, 0.7, 0.7},
@@ -115,6 +117,11 @@ function Configuration.ValidateValue(key, value, editbox)
     elseif key == "tabWidth" then valid = value == 0 or Integer(value, 0, 512)
     elseif key == "tabHeight" then valid = value == 0 or Integer(value, 0, 128)
     elseif key == "tabBackground" then valid = value == "native" or value == "color" or value == "tooltip" or value == "dialog"
+    elseif key == "tabTextAlignH" then valid = value == "LEFT" or value == "CENTER" or value == "RIGHT"
+    elseif key == "tabTextAlignV" then valid = value == "TOP" or value == "MIDDLE" or value == "BOTTOM"
+    elseif key == "tabTextPaddingX" or key == "tabTextPaddingY" then valid = Integer(value,0,32)
+    elseif key == "tabHighlightMode" then valid = value == "inherit" or value == "native" or value == "color" or value == "none"
+    elseif key == "tabHighlightAlpha" then valid = Finite(value) and value >= 0 and value <= 1
     elseif string.find(key,"^backgroundMargin") then valid = value == -1 or Integer(value,0,256)
     elseif key == "tabBackgroundAlpha" then valid = Finite(value) and value >= 0 and value <= 1
     elseif key == "offsetX" or key == "offsetY" then valid = Integer(value,-4096,4096)

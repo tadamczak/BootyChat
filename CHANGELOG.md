@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.25 — 2026-12-17
+
+- Fit tab captions and native highlights to the tab, including anonymous hover and unread-flash textures. Add text alignment/margins and highlight style, color and opacity settings globally and per window.
+
 ## 0.1.0-dev.24 — 2026-12-10
 
 - Declare verified profiling call signatures for safe BootyProfiler timing and heap attribution; gameplay behavior is unchanged.
