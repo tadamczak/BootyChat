@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.26 — 2026-12-17
+
+- Keep inactive docked tabs, including General, visible when persistent tabs are enabled; distinguish hidden message panes from closed windows.
+
 ## 0.1.0-dev.25 — 2026-12-17
 
 - Fit tab captions and native highlights to the tab, including anonymous hover and unread-flash textures. Add text alignment/margins and highlight style, color and opacity settings globally and per window.

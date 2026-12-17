@@ -37,7 +37,19 @@ local Release=lease.Release
 local records={}
 local tabResizeLease,tabMovementLease,mouseOverLease
 local ApplyCaption,ApplyHighlight
+local TabIsOpen
 local function ApplyPresentation(record) ApplyCaption(record);ApplyHighlight(record) end
+local function HideClosedTabs()
+    for _,record in pairs(records) do
+        local visibility=record.tabVisibility
+        if visibility and visibility.enabled and visibility.frame.Show==visibility.showGuard and
+            visibility.frame.Hide==visibility.hideGuard and visibility.frame.SetAlpha==visibility.alphaGuard and not TabIsOpen(record) then
+            visibility.nativeShown=false
+            Must(visibility.hide,visibility.frame)
+            if Enabled(visibility.frame:IsShown()) then error("Native tab visibility write was declined.") end
+        end
+    end
+end
 local fonts=BootyChat.Adapters.NativeChatConstants.fonts
 local standardBorders=BootyChat.Adapters.NativeChatConstants.standardBorders
 local tabTextureNames=BootyChat.Adapters.NativeChatConstants.tabTextureNames
@@ -118,6 +130,10 @@ local function InstallTabResize()
             local fitted,reason=Call(ApplyPresentation,record)
             if not fitted then return ReportFailure(reason) end
         end
+        -- Native close removes a frame from the dock before resizing survivors.
+        -- Finish that visibility handoff without waiting for a later event.
+        local visible,reason=Call(HideClosedTabs)
+        if not visible then return ReportFailure(reason) end
         return result
     end
     PanelTemplates_TabResize=lease.guard;tabResizeLease=lease
@@ -538,9 +554,18 @@ local function ReleaseTabVisibility(record)
     if ok then record.tabVisibility=nil end
     return ok,reason
 end
-local function TabVisibility(record,tab,options)
+TabIsOpen=function(record)
     local _,_,_,_,_,_,shown=GetChatWindowInfo(record.frame:GetID())
-    if not options.tabsAlwaysVisible or not Enabled(shown) then
+    if Enabled(shown) then return true end
+    -- OnHide clears the shown flag when another docked window is selected.
+    -- Membership, not visibility of its message pane, keeps its tab open.
+    if type(DOCKED_CHAT_FRAMES)=="table" then
+        for _,frame in ipairs(DOCKED_CHAT_FRAMES) do if frame==record.frame then return true end end
+    end
+    return false
+end
+local function TabVisibility(record,tab,options)
+    if not options.tabsAlwaysVisible or not TabIsOpen(record) then
         local ok,reason=ReleaseTabVisibility(record);if not ok then error(reason) end;return
     end
     local lease=record.tabVisibility
@@ -548,7 +573,7 @@ local function TabVisibility(record,tab,options)
         lease={frame=tab,show=tab.Show,hide=tab.Hide,alpha=tab.SetAlpha,nativeShown=Enabled(tab:IsShown()),nativeAlpha=tab:GetAlpha(),enabled=true}
         record.tabVisibility=lease
         local function ShowOpen(owner)
-            local _,_,_,_,_,_,open=GetChatWindowInfo(record.frame:GetID())
+            local open=TabIsOpen(record)
             local result
             if Enabled(open) then
                 if not Enabled(owner:IsShown()) then result=lease.show(owner) end

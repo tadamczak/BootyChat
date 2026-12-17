@@ -30,6 +30,7 @@ scrolling and the shared input box.
 - Shared appearance profiles including individual window overrides.
 - Standalone configuration or the shared Booty Suite dashboard and settings.
 - Native tabs, channels, filters, docking, menus and item links remain available.
+- Optional always-visible tabs, including inactive docked windows.
 - Bounded history of messages delivered to native windows, with literal text search and window filters.
 - Live twelve-message pages, clickable native link preview, and copying a selected message or page.
 - History collection is off by default; enable Collect chat history to record messages.
