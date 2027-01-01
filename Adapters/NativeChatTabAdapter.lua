@@ -192,9 +192,64 @@ local function ReleaseTabHooks(record)
     return failure == nil, failure
 end
 local function FinishTabMovement(record)
-    if MOVING_CHATFRAME~=record.frame then return end
+    if not record.dragging and MOVING_CHATFRAME~=record.frame then return end
     Must(record.frame.StopMovingOrSizing,record.frame)
-    MOVING_CHATFRAME=nil
+    record.dragging=nil
+    if MOVING_CHATFRAME==record.frame then MOVING_CHATFRAME=nil end
+end
+local function TabMovement(record,tab)
+    Require(tab,{"GetScript","SetScript"},record.name.."Tab")
+    Require(record.frame,{"StartMoving","StopMovingOrSizing"},record.name)
+    record.tabMovementHooks=record.tabMovementHooks or {}
+    for _,name in ipairs({"OnDragStart","OnDragStop","OnMouseUp","OnHide"}) do
+        local hook=record.tabMovementHooks[name]
+        if not hook then
+            hook={original=tab:GetScript(name)}
+            record.tabMovementHooks[name]=hook
+            local starting=name=="OnDragStart"
+            local mouseUp=name=="OnMouseUp"
+            hook.guard=function()
+                if not hook.enabled or not ports.IsActive() then
+                    if hook.original then return hook.original() end
+                    return
+                end
+                if MOVING_CHATFRAME==record.frame then record.dragging=true end
+                local ok,result=true,nil
+                if hook.original then ok,result=Call(hook.original) end
+                if starting and ok then
+                    -- Stock starts an undock drag, but its detached branch relies
+                    -- on click-to-move. Support held dragging after reload too.
+                    if MOVING_CHATFRAME==record.frame then record.dragging=true
+                    elseif not MOVING_CHATFRAME and not Enabled(record.frame.isDocked) and not Enabled(record.frame.isLocked) then
+                        record.dragging=true
+                        local moved,reason=Call(record.frame.StartMoving,record.frame)
+                        if not moved or reason==false then return ReportFailure(moved and "Native chat movement was declined." or reason) end
+                        MOVING_CHATFRAME=record.frame
+                    end
+                elseif not starting and (not mouseUp or arg1=="LeftButton" or arg1=="RightButton") then
+                    -- Do not depend on a release OnClick: dragging can suppress it.
+                    local stopped,reason=Call(FinishTabMovement,record)
+                    if not stopped then return ReportFailure(reason) end
+                end
+                if not ok then return ReportFailure(result) end
+                return result
+            end
+            Must(tab.SetScript,tab,name,hook.guard)
+        end
+        if tab:GetScript(name)~=hook.guard then error(record.name.."Tab "..name.." has another owner.") end
+        hook.enabled=true
+    end
+end
+local function ReleaseTabMovement(record)
+    local failure
+    if record.tabMovementHooks then
+        for name,hook in pairs(record.tabMovementHooks) do
+            hook.enabled=false
+            local ok,reason=ReleaseSlot(record.tab,name,hook.original,hook.guard,true)
+            if ok then record.tabMovementHooks[name]=nil else failure=failure or reason end
+        end
+    end
+    return failure==nil,failure
 end
 local function InstallTabMovement()
     if tabMovementLease then
@@ -636,6 +691,7 @@ function Adapter.Apply(id,frame,options)
         if record.tab and record.tab ~= tab then error(record.name .. " tab was replaced.") end
         record.tab = tab
         record.tabOptions=options
+        TabMovement(record,tab)
         if mouseOverLease then mouseOverLease.frames[record.frame]=record end
         TabVisibility(record,tab,options)
         if not record.tabRecord then
@@ -685,6 +741,7 @@ function Adapter.Disable()
         if record.tabColor then record.tabColor.enabled=false end
         if record.tabColorHooks then for _,hook in pairs(record.tabColorHooks) do hook.enabled=false end end
         if record.tabPosition then record.tabPosition.enabled=false end
+        if record.tabMovementHooks then for _,hook in pairs(record.tabMovementHooks) do hook.enabled=false end end
     end
 end
 function Adapter.ReleaseGlobals()
@@ -712,6 +769,8 @@ function Adapter.ReleaseBindings(id)
     local record=records[id];if not record then return true end
     local failure
     local hooksOK,hooksReason=Attempt(ReleaseTabHooks,record)
+    local movementOK,movementReason=Attempt(ReleaseTabMovement,record)
+    if not movementOK then failure=movementReason end
     local visibleOK,visibleReason=Attempt(ReleaseTabVisibility,record)
     if not visibleOK then failure=visibleReason end
     local colorOK,colorReason=Attempt(ReleaseTabColor,record)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.27 — 2027-01-01
+
+- Release chat windows when the mouse is released and allow previously detached windows to be dragged again after reload. Preserve native docking, locking and tab menus.
+
 ## 0.1.0-dev.26 — 2026-12-17
 
 - Keep inactive docked tabs, including General, visible when persistent tabs are enabled; distinguish hidden message panes from closed windows.

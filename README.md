@@ -153,7 +153,7 @@ whisper sounds and flashing tabs remain available even if a whisper is hidden.
 
 Enter opacity as a number from 0 to 100; -100 selects native background opacity. Saved appearances and profiles keep their existing ratio format. Input distance accepts -512 to 512; negative values move the input toward/inside the main chat rectangle. Each background margin is adjustable independently from 0 to 256. Tab backgrounds offer native, solid color, Dialog and Tooltip textures with color tint and opacity.
 
-After unlocking a chat window, drag its native tab and release the mouse to finish. Disabling BootyChat also cancels an unfinished drag.
+After unlocking a chat window, drag its native tab and release the mouse to finish. Detached windows can be dragged again after `/reload`; drag their tab back to the main chat to dock them. Disabling BootyChat also cancels an unfinished drag.
 
 Chat > Global > Tabs offers Keep tabs always visible. Individual windows can override it. Custom tab heights apply to their artwork and clickable rectangle; choosing Solid color hides native artwork.
 
