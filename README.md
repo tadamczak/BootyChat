@@ -38,7 +38,7 @@ scrolling and the shared input box.
 - Optional blocked phrases and repeated-message hiding, scoped to selected channels or player-message groups.
 - Character-name and custom-phrase mentions, adjustable text color and optional sound with a cooldown.
 
-This development build awaits verification in the game client.
+Compatibility with other chat replacements and performance in large groups require verification in your client.
 
 ## Installation
 
